@@ -1,6 +1,7 @@
 # Core CLI tools
 dust
 ripgrep
+rtk
 lsd
 bottom
 tmux
@@ -29,6 +30,7 @@ serie
 gitui
 neovim
 shellcheck
+typst
 zed
 
 # Shell & integrations
