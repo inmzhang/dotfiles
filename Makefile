@@ -99,7 +99,6 @@ ifeq ($(UNAME_S),Linux)
 	$(call ln_sf,$(DOTDIR)/config/xcompose/.XCompose,$(HOME)/.XCompose)
 	@if ! command -v omarchy >/dev/null 2>&1; then $(MAKE) --no-print-directory ghostty-link; fi
 	$(call ln_sf,$(DOTDIR)/config/cava,$(HOME)/.config/cava)
-	$(call ln_sf,$(DOTDIR)/config/wallpapers,$(HOME)/Pictures/wallpapers)
 	@$(MAKE) --no-print-directory omarchy-apply
 else ifeq ($(UNAME_S),Darwin)
 	@echo "Linking macOS configs..."
@@ -142,7 +141,6 @@ ifeq ($(UNAME_S),Linux)
 	$(call unlink_sf,$(GHOSTTY_LINUX_CONFIG),$(HOME)/.config/ghostty/config)
 	$(call unlink_sf,$(GHOSTTY_LINUX_OVERRIDES),$(HOME)/.config/ghostty/dotfiles.conf)
 	$(call unlink_sf,$(DOTDIR)/config/cava,$(HOME)/.config/cava)
-	$(call unlink_sf,$(DOTDIR)/config/wallpapers,$(HOME)/Pictures/wallpapers)
 else ifeq ($(UNAME_S),Darwin)
 	$(call unlink_sf,$(DOTDIR)/config/ghostty/macos,$(HOME)/.config/ghostty/config)
 endif
