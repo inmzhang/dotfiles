@@ -11,6 +11,14 @@ OMARCHY_MONITORS := $(DOTDIR)/config/omarchy/hypr/monitors.lua
 OMARCHY_AUTOSTART := $(DOTDIR)/config/omarchy/hypr/autostart.lua
 OMARCHY_BINDINGS := $(DOTDIR)/config/omarchy/hypr/bindings.lua
 OMARCHY_CODEX_WRAPPER := $(DOTDIR)/config/omarchy/bin/codex
+OMARCHY_FCITX_THEME := $(DOTDIR)/config/omarchy/themed/fcitx5.theme.conf.tpl
+OMARCHY_FCITX_HOOK := $(DOTDIR)/config/omarchy/hooks/theme-set.d/fcitx5
+OMARCHY_CHROMIUM_FLAGS := $(DOTDIR)/config/omarchy/flags/chromium-flags.conf
+OMARCHY_CODEX_FLAGS := $(DOTDIR)/config/omarchy/flags/codex-flags.conf
+OMARCHY_OBSIDIAN_FLAGS := $(DOTDIR)/config/omarchy/flags/obsidian-user-flags.conf
+OMARCHY_WECHAT_ENV := $(DOTDIR)/config/omarchy/flags/wechat-portable.env
+FCITX_CLASSICUI := $(DOTDIR)/config/fcitx5/conf/classicui.conf
+FCITX_RIME_DEFAULT := $(DOTDIR)/config/fcitx5/rime/default.custom.yaml
 GHOSTTY_LINUX_CONFIG := $(DOTDIR)/config/ghostty/linux
 GHOSTTY_LINUX_OVERRIDES := $(DOTDIR)/config/ghostty/linux-overrides
 
@@ -308,7 +316,21 @@ ifeq ($(UNAME_S),Linux)
 		apply_file "$(OMARCHY_AUTOSTART)" "$(HOME)/.config/hypr/autostart.lua" "Omarchy autostart override"; \
 		apply_file "$(OMARCHY_BINDINGS)" "$(HOME)/.config/hypr/bindings.lua" "Omarchy keybinding override"; \
 		apply_file "$(OMARCHY_CODEX_WRAPPER)" "$(HOME)/.local/bin/codex" "Codex compatibility wrapper"; \
+		apply_file "$(OMARCHY_FCITX_THEME)" "$(HOME)/.config/omarchy/themed/fcitx5.theme.conf.tpl" "Fcitx Omarchy theme template"; \
+		apply_file "$(OMARCHY_FCITX_HOOK)" "$(HOME)/.config/omarchy/hooks/theme-set.d/fcitx5" "Fcitx theme hook"; \
+		apply_file "$(OMARCHY_CHROMIUM_FLAGS)" "$(HOME)/.config/chromium-flags.conf" "Chromium Wayland IME flags"; \
+		apply_file "$(OMARCHY_CHROMIUM_FLAGS)" "$(HOME)/.config/chrome-flags.conf" "Chrome Wayland IME flags"; \
+		apply_file "$(OMARCHY_CODEX_FLAGS)" "$(HOME)/.config/codex-flags.conf" "Codex Wayland IME flags"; \
+		apply_file "$(OMARCHY_OBSIDIAN_FLAGS)" "$(HOME)/.config/obsidian/user-flags.conf" "Obsidian Wayland IME flags"; \
+		apply_file "$(OMARCHY_WECHAT_ENV)" "$(HOME)/.local/share/WeChat_Data/portable.env" "WeChat Wayland IME environment"; \
+		apply_file "$(FCITX_CLASSICUI)" "$(HOME)/.config/fcitx5/conf/classicui.conf" "Fcitx UI config"; \
+		apply_file "$(FCITX_RIME_DEFAULT)" "$(HOME)/.local/share/fcitx5/rime/default.custom.yaml" "Rime Ice config"; \
 		chmod 755 "$(HOME)/.local/bin/codex"; \
+		chmod 755 "$(HOME)/.config/omarchy/hooks/theme-set.d/fcitx5"; \
+		chmod 600 "$(HOME)/.local/share/WeChat_Data/portable.env"; \
+		current_theme="$$(omarchy theme current)"; \
+		OMARCHY_THEME_SKIP_BACKGROUND=1 omarchy theme set "$$current_theme" >/dev/null; \
+		systemctl --user try-restart omarchy-fcitx5.service >/dev/null; \
 		omarchy restart terminal >/dev/null; \
 		if [ -n "$${HYPRLAND_INSTANCE_SIGNATURE:-}" ]; then \
 			hyprctl reload >/dev/null; \
@@ -328,6 +350,15 @@ ifeq ($(UNAME_S),Linux)
 	@diff -u "$(OMARCHY_AUTOSTART)" "$(HOME)/.config/hypr/autostart.lua" || true
 	@diff -u "$(OMARCHY_BINDINGS)" "$(HOME)/.config/hypr/bindings.lua" || true
 	@diff -u "$(OMARCHY_CODEX_WRAPPER)" "$(HOME)/.local/bin/codex" || true
+	@diff -u "$(OMARCHY_FCITX_THEME)" "$(HOME)/.config/omarchy/themed/fcitx5.theme.conf.tpl" || true
+	@diff -u "$(OMARCHY_FCITX_HOOK)" "$(HOME)/.config/omarchy/hooks/theme-set.d/fcitx5" || true
+	@diff -u "$(OMARCHY_CHROMIUM_FLAGS)" "$(HOME)/.config/chromium-flags.conf" || true
+	@diff -u "$(OMARCHY_CHROMIUM_FLAGS)" "$(HOME)/.config/chrome-flags.conf" || true
+	@diff -u "$(OMARCHY_CODEX_FLAGS)" "$(HOME)/.config/codex-flags.conf" || true
+	@diff -u "$(OMARCHY_OBSIDIAN_FLAGS)" "$(HOME)/.config/obsidian/user-flags.conf" || true
+	@diff -u "$(OMARCHY_WECHAT_ENV)" "$(HOME)/.local/share/WeChat_Data/portable.env" || true
+	@diff -u "$(FCITX_CLASSICUI)" "$(HOME)/.config/fcitx5/conf/classicui.conf" || true
+	@diff -u "$(FCITX_RIME_DEFAULT)" "$(HOME)/.local/share/fcitx5/rime/default.custom.yaml" || true
 endif
 
 firefox: ## Symlink Firefox userChrome.css (Linux, auto-detects profile)

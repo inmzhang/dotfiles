@@ -23,6 +23,8 @@ bun-bin
 serie
 gitui
 zed
+fcitx5-configtool
+fcitx5-rime
 
 # Shell & integrations
 git-delta

@@ -1,0 +1,10 @@
+#!/bin/bash
+set -e
+
+source_theme="$HOME/.local/state/omarchy/current/theme/fcitx5.theme.conf"
+target_theme="$HOME/.local/share/fcitx5/themes/omarchy/theme.conf"
+
+[[ -f "$source_theme" ]] || exit 0
+mkdir -p "$(dirname "$target_theme")"
+install -m 644 "$source_theme" "$target_theme"
+fcitx5-remote -r

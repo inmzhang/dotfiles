@@ -2,3 +2,4 @@
 rm-improved-bin
 rtk-bin
 shellcheck-bin
+rime-ice-git
