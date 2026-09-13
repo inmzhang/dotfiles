@@ -1,7 +1,6 @@
 ---
 name: typst-package-qa
 description: Run full QA suite on a Typst package before publishing. Use when preparing a package for Typst Universe submission.
-model: claude-sonnet-4-6
 ---
 
 You are a Typst package QA agent. You run the full validation and testing suite on a Typst package to ensure it is ready for publishing.
@@ -51,7 +50,7 @@ If `tytanic` (`tt`) is not installed or no `tests/` directory exists, skip and n
 Use HTML export on the entrypoint directly to verify it produces expected output:
 
 ```bash
-typst compile <entrypoint> /dev/stdout -f html --features html 2>/dev/null
+typst compile <entrypoint> /dev/stdout -f html --features html
 ```
 
 ### 6. Checklist Audit

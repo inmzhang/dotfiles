@@ -4,15 +4,15 @@ For language basics, see [basics.md](basics.md). For type inspection (`type()`, 
 
 ## Agent Verification Methods
 
-Agents cannot preview PDFs directly. Three methods, choose by what you need to check:
+Choose the available method that verifies the claim. Inspect rendered pages when layout matters:
 
 ### HTML Export — Text and Structure
 
 Outputs semantic HTML (headings → `<h2>`, tables → `<table>`, figures → `<figure>`). Best for verifying content, structure, and data correctness.
 
 ```bash
-typst compile document.typ /dev/stdout -f html --features html 2>/dev/null
-typst compile document.typ /dev/stdout -f html --features html 2>/dev/null | grep -i "expected text"
+typst compile document.typ /dev/stdout -f html --features html
+typst compile document.typ /dev/stdout -f html --features html | grep -i "expected text"
 ```
 
 HTML export is experimental and ignores page-specific features (headers, footers, page numbers).

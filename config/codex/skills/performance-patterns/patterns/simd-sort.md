@@ -169,6 +169,6 @@ Then highlight:
 3. **Stability** — only mention if the existing code uses `std::stable_sort`
 4. **Production validation** — NumPy, PyTorch, OpenJDK all ship this; it is not experimental
 
-Do not suggest benchmarking before adopting for straightforward array sorts of
-the supported types — the speedup is well-established. Do recommend benchmarking
-for `object_qsort` with expensive key functions before committing to it.
+Benchmark against the current implementation on representative input before
+adopting this dependency. Confirm required ordering, stability, and NaN behavior;
+include key-function cost when evaluating `object_qsort`.

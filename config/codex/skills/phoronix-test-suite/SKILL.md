@@ -1,6 +1,6 @@
 ---
 name: phoronix-test-suite
-description: Install, run, parse, and optimize benchmarks from the Phoronix Test Suite (PTS). Use this skill whenever the user mentions "phoronix", "pts/", or "phoronix-test-suite", or asks to run, measure, improve, or optimize a PTS test — e.g., "run pts/mt-dgemm", "optimize pts/compress-zstd", "what score does pts/x265 get". Trigger immediately on any `pts/<testname>` reference, even if the user doesn't explicitly say "phoronix". Also trigger when the user asks to find or edit the source code of a PTS test.
+description: Run, analyze, or optimize Phoronix Test Suite (PTS) benchmarks, including versioned pts/ tests and their source code. Use for PTS benchmark requests; a test name alone does not authorize installation or execution.
 ---
 
 <!-- (C) 2026 Intel Corporation, MIT license -->
@@ -8,6 +8,11 @@ description: Install, run, parse, and optimize benchmarks from the Phoronix Test
 # Phoronix Test Suite skill
 
 End-to-end support for running and optimizing benchmarks with the Phoronix Test Suite CLI (`phoronix-test-suite`). **PTS** is used as shorthand throughout.
+
+Choose the workflow from the request. Answer source-location or results questions
+with read-only inspection; install and run benchmarks when needed for the
+requested measurement or optimization. Preserve user-specified versions, options,
+run counts, and time budgets. Do not upload results without authorization.
 
 This skill is organized into two parts:
 - **Part 1: flows** — end-to-end workflows (running, optimizing)
@@ -36,13 +41,15 @@ Use when the user wants to run or benchmark a PTS test.
 Use when the user wants to improve the performance of a PTS test.
 
 **Step 1 — Establish a baseline**
-Run Flow A and label the result `"baseline"` in the results store.
+Run Flow A and label the result `"baseline"` in the results store. Reuse that
+resolved test version and workload options throughout the comparison.
 
 **Step 2 — Analyze the code**
 - Use [Prepare source code for editing](#prepare-source-code-for-editing) to locate the source.
 - Read the test's entry-point shell script in the install directory to find the compiled binary.
-- **Invoke the `linux-perf` skill** to profile the binary and identify hotspots.
-- **Invoke the `performance-patterns` skill** to identify SIMD, vectorization, and other recognized code-pattern opportunities in hot paths.
+- Use `linux-perf` when available to identify hotspots; reuse relevant existing
+  profiles or available profiling tools if the skill is unavailable.
+- Use `performance-patterns` when available and the hot code matches its scope.
 - Check `generated.json` → `honors_cflags`: if `"1"`, compiler flag changes (for example, `-march=native`, `-O3`, `-mavx512f`) are respected by the test runner and are worth trying.
 - Check `pts-install.json` in the install directory for the original compiler flags as a starting point.
 
@@ -54,7 +61,9 @@ Apply optimizations such as SIMD rewrites, compiler-flag changes, algorithmic ch
 - Run Flow A again and label the result with a short description of the change (for example, `"after-avx512"`)
 - Compare using [Evaluate test scores](#evaluate-test-scores)
 
-**Step 5 — Report using this template**
+**Step 5 — Report baseline, changes, and measured results**
+
+For a substantial optimization, this template is optional:
 
 ```
 ## Optimization Report: pts/<test-name>-<version>
@@ -76,8 +85,10 @@ Apply optimizations such as SIMD rewrites, compiler-flag changes, algorithmic ch
 <Any ideas not yet tried, or "None">
 ```
 
-**Step 6 — Offer another round**
-If "Pending Ideas" is non-empty, ask: "Would you like me to try another round of optimization?"
+**Step 6 — Continue within scope**
+Complete the requested target or budget without asking again after each round.
+Stop when it is met or evidence no longer supports another useful experiment;
+report remaining ideas and any unmet target without implying success.
 
 ---
 
@@ -89,13 +100,17 @@ PTS stores data in different locations:
 - Running as **root**: `/var/lib/phoronix-test-suite`
 - Running as a **regular user**: `~/.phoronix-test-suite`
 
-Check which path exists. This is `$ROOT` throughout the rest of this skill.
+Resolve the data directory for the user actually running PTS, accounting for
+its configuration; do not select another user's store merely because it exists.
+This is `$PTS_ROOT` throughout the rest of this skill.
 
 ---
 
 ## Refresh test list
 
-Run this before resolving versions to ensure the local test-profile cache is up to date with OpenBenchmarking.org. This downloads the latest test metadata and may reveal newer versions than what is locally cached.
+For a run/install request that needs the latest version, refresh the local
+test-profile cache from OpenBenchmarking.org. Source-location and existing-result
+questions use the installed version and local metadata without refreshing.
 
 ```bash
 phoronix-test-suite list-available-tests
@@ -110,13 +125,15 @@ Run this whenever:
 
 ## Resolve test version
 
-When no version is specified, find the latest version available:
+For a new run/install request with no version specified, find the latest version
+available. For source or result inspection, resolve the installed/result version
+instead; list matching versions when several exist.
 
 1. **Refresh first** — run [Refresh test list](#refresh-test-list) to pull the latest profiles from OpenBenchmarking.org
 2. **Check the local cache** — find the highest version in the test-profiles directory:
 
 ```bash
-ls $ROOT/test-profiles/pts/ | grep "^<test-name>-" | sort -V | tail -1
+ls $PTS_ROOT/test-profiles/pts/ | grep "^<test-name>-" | sort -V | tail -1
 ```
 
 Use the version suffix from the resulting directory name (for example, `mt-dgemm-1.2.0` → version `1.2.0`).
@@ -127,7 +144,7 @@ Use the version suffix from the resulting directory name (for example, `mt-dgemm
 
 **Check whether it is already installed** — skip the install if this path exists:
 ```
-$ROOT/installed-tests/pts/<test-name>-<version>/<test-name>
+$PTS_ROOT/installed-tests/pts/<test-name>-<version>/<test-name>
 ```
 
 If it is not installed:
@@ -141,7 +158,8 @@ phoronix-test-suite batch-install <test-name>-<version>
 
 Ensure the test is installed first. Running a test can take a long time — 10 minutes is common.
 
-**Auto-detect `FORCE_TIMES_TO_RUN`** based on `run_time_avg` from `generated.json`:
+**If the user has not specified a run count**, use `run_time_avg` from
+`generated.json` as an initial estimate:
 - If `run_time_avg < 10` seconds → set `FORCE_TIMES_TO_RUN=5`
 - Otherwise → set `FORCE_TIMES_TO_RUN=1`
 
@@ -149,6 +167,10 @@ Ensure the test is installed first. Running a test can take a long time — 10 m
 export FORCE_TIMES_TO_RUN=<value>
 phoronix-test-suite batch-run <test-name>-<version>
 ```
+
+Keep workload options, compiler flags, and run counts comparable between baseline
+and candidate. A single sample is provisional; repeat measurements when variance
+or a small delta prevents a reliable conclusion.
 
 ---
 
@@ -178,7 +200,7 @@ Extract:
 
 ## Evaluate test scores
 
-Read `hib` from `$ROOT/test-profiles/pts/<test-name>-<version>/generated.json`:
+Read `hib` from `$PTS_ROOT/test-profiles/pts/<test-name>-<version>/generated.json`:
 
 - `hib = 1` (**Higher Is Better**): score A is better if `A > B`
 - `hib = 0` (**Lower Is Better**): score A is better if `A < B`
@@ -189,7 +211,7 @@ Read `hib` from `$ROOT/test-profiles/pts/<test-name>-<version>/generated.json`:
 
 First, read `install.sh` in the test-definition directory:
 ```
-$ROOT/test-profiles/pts/<test-name>-<version>/install.sh
+$PTS_ROOT/test-profiles/pts/<test-name>-<version>/install.sh
 ```
 
 If there is no compilation step (pre-built binary), source editing is not possible — tell the user.
@@ -201,8 +223,8 @@ If there is no compilation step (pre-built binary), source editing is not possib
 `install.sh` removes the source directory after building, often because it conflicts with the test entry-point name. To recreate it safely:
 
 ```bash
-mkdir -p $ROOT/installed-tests/pts/<test-name>-<version>/src
-cd $ROOT/installed-tests/pts/<test-name>-<version>/src
+mkdir -p $PTS_ROOT/installed-tests/pts/<test-name>-<version>/src
+cd $PTS_ROOT/installed-tests/pts/<test-name>-<version>/src
 # then follow the extraction steps from install.sh, e.g.:
 tar -xf ../<archive>
 ```
@@ -222,7 +244,7 @@ Read `install.sh` to understand the build process. The build commands generally 
 After building, `install.sh` typically copies the resulting binary to the install directory. Repeat that copy:
 
 ```bash
-cp <binary> $ROOT/installed-tests/pts/<test-name>-<version>/
+cp <binary> $PTS_ROOT/installed-tests/pts/<test-name>-<version>/
 ```
 
 ---
@@ -250,7 +272,9 @@ After each test run, append the result to the session's results store.
 }
 ```
 
-Use `label` to tag runs (for example, `"baseline"`, `"after-avx512"`, `"round-2"`). When reporting results, look up prior entries for the same test name and report a delta if found.
+Use `label` to tag runs (for example, `"baseline"`, `"after-avx512"`, `"round-2"`). When reporting results, compare only matching versions, workload options, and
+measurement conditions. Otherwise report both results without treating the
+difference as an optimization gain.
 
 ---
 

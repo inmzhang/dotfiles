@@ -1,15 +1,17 @@
 ---
 name: "gh-fix-ci"
-description: "Use when a user asks to debug or fix failing GitHub PR checks that run in GitHub Actions; use `gh` to inspect checks and logs, summarize failure context, draft a fix plan, and implement only after explicit approval. Treat external providers (for example Buildkite) as out of scope and report only the details URL."
+description: "Diagnose or fix failing GitHub Actions PR checks using gh logs. Implement when the user requests a fix; keep diagnosis-only requests read-only. For external CI providers, report the details URL."
 ---
 
 
-# Gh Pr Checks Plan Fix
+# GitHub Actions CI repair
 
 ## Overview
 
-Use gh to locate failing PR checks, fetch GitHub Actions logs for actionable failures, summarize the failure snippet, then propose a fix plan and implement after explicit approval.
-- If a plan-oriented skill (for example `create-plan`) is available, use it; otherwise draft a concise plan inline and request approval before implementing.
+Use gh to locate failing PR checks, fetch GitHub Actions logs, identify the cause,
+and complete the requested diagnosis or repair. A request to fix CI authorizes
+local edits and relevant tests; do not request the same approval again. Keep
+commits, pushes, PR creation, and workflow reruns within the user's authorization.
 
 Prereq: authenticate with the standard GitHub CLI once (for example, run `gh auth login`), then confirm with `gh auth status` (repo + workflow scopes are typically required).
 
@@ -50,12 +52,13 @@ Prereq: authenticate with the standard GitHub CLI once (for example, run `gh aut
 5. Summarize failures for the user.
    - Provide the failing check name, run URL (if any), and a concise log snippet.
    - Call out missing logs explicitly.
-6. Create a plan.
-   - Use the `create-plan` skill to draft a concise plan and request approval.
-7. Implement after approval.
-   - Apply the approved plan, summarize diffs/tests, and ask about opening a PR.
-8. Recheck status.
-   - After changes, suggest re-running the relevant tests and `gh pr checks` to confirm.
+6. Repair when requested.
+   - Explain the intended fix briefly, then implement within the authorized scope.
+   - For diagnosis-only requests, report the cause and proposed fix without edits.
+7. Validate the repair.
+   - Run the relevant local tests or checks and report their results.
+   - Use `gh pr checks` to inspect remote status when relevant. Existing remote
+     checks do not validate unpushed local changes; state that distinction.
 
 ## Bundled Resources
 

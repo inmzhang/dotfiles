@@ -28,7 +28,7 @@ perf annotate -i perf.data <function>
 |--------|---------|----------|
 | Overhead | % of samples in this function | High |
 | Self% | Samples directly in this function | **Most important** |
-| Children% | Samples in this function + callees | Low (misleading) |
+| Children% | Samples in this function + callees | Caller attribution |
 | Command | Process name | Context |
 | Shared Object | Library/DSO | Context |
 | Symbol | Function name | Context |
@@ -47,11 +47,12 @@ perf annotate -i perf.data <function>
 # Self% - actual CPU time in this function
 perf report --stdio -i perf.data -g none | head -20
 
-# Children% - includes all callees (misleading)
+# Children% - includes callees; useful for caller attribution
 perf report --stdio -i perf.data -g graph | head -20
 ```
 
-**Rule:** Always prioritize by Self%. Children% is cumulative and can mislead.
+**Interpretation:** Self% locates direct cost; Children% attributes callee cost
+to callers. Use both with call graphs, and confirm gains with runtime or throughput.
 
 ## Hotspot Investigation Steps
 
@@ -319,11 +320,11 @@ Before optimizing:
 - [ ] No ASAN/sanitizers
 - [ ] Debug symbols available
 - [ ] Recording during actual load
-- [ ] Analyzed Self% (not Children%)
+- [ ] Used Self% for direct cost and call graphs for caller attribution
 
 After optimizing:
 - [ ] Re-compiled with same flags
 - [ ] Re-profiled with same workload
-- [ ] Confirmed improvement in Self%
+- [ ] Confirmed improvement in the workload metric, not just profile percentages
 - [ ] No regression in other functions
 - [ ] Tested correctness (not just performance)

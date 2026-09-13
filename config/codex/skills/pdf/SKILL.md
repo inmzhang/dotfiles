@@ -14,18 +14,23 @@ description: "Use when tasks involve reading, creating, or reviewing PDF files w
 ## Workflow
 1. Prefer visual review: render PDF pages to PNGs and inspect them.
    - Use `pdftoppm` if available.
-   - If unavailable, install Poppler or ask the user to review the output locally.
+   - If unavailable, try an installed equivalent; install Poppler only within
+     the task's permissions. Report a blocked visual check explicitly.
 2. Use `reportlab` to generate PDFs when creating new documents.
 3. Use `pdfplumber` (or `pypdf`) for text extraction and quick checks; do not rely on it for layout fidelity.
-4. After each meaningful update, re-render pages and verify alignment, spacing, and legibility.
+4. After layout changes, re-render affected pages and verify alignment, spacing,
+   and legibility. Inspect the final rendered document before delivery when
+   rendering is available; otherwise follow the limitation reporting below.
+   Repeat checks only after further changes or unresolved defects.
 
 ## Temp and output conventions
-- Use `tmp/pdfs/` for intermediate files; delete when done.
-- Write final artifacts under `output/pdf/` when working in this repo.
+- Honor the user's output location; otherwise use `output/pdf/` in the task workspace.
+- Use `tmp/pdfs/` for intermediate files. Clean up only files created for this task.
 - Keep filenames stable and descriptive.
 
-## Dependencies (install if missing)
-Prefer `uv` for dependency management.
+## Dependencies
+Use an available workspace runtime first. Install only missing dependencies
+needed for the task, preferably in an isolated environment with `uv`.
 
 Python packages:
 ```
@@ -58,10 +63,13 @@ pdftoppm -png $INPUT_PDF $OUTPUT_PREFIX
 - Maintain polished visual design: consistent typography, spacing, margins, and section hierarchy.
 - Avoid rendering issues: clipped text, overlapping elements, broken tables, black squares, or unreadable glyphs.
 - Charts, tables, and images must be sharp, aligned, and clearly labeled.
-- Use ASCII hyphens only. Avoid U+2011 (non-breaking hyphen) and other Unicode dashes.
+- Use fonts that support the document's punctuation and language; fix missing
+  glyphs without silently replacing user text or typography.
 - Citations and references must be human-readable; never leave tool tokens or placeholder strings.
 
 ## Final checks
-- Do not deliver until the latest PNG inspection shows zero visual or formatting defects.
+- Fix observed visual defects and inspect the final render. If rendering is
+  unavailable, deliver useful work with the verification limitation stated;
+  do not claim visual approval.
 - Confirm headers/footers, page numbering, and section transitions look polished.
-- Keep intermediate files organized or remove them after final approval.
+- Keep intermediate files organized and separate from final artifacts.

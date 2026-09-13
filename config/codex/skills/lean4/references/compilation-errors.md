@@ -744,4 +744,4 @@ lake build 2>&1 | tee "$LOG"
 - Enables grep without rebuilding
 - Links log to specific commit state
 
-**See also:** [Repair Mode](../../../commands/prove.md#repair-mode) for escalation-only repair policy.
+**See also:** [Repair Mode](compiler-guided-repair.md) for escalation-only repair policy.

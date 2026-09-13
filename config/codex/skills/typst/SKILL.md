@@ -5,6 +5,11 @@ description: 'Typst document creation and package development. Use when: (1) Wor
 
 # Typst
 
+Resolve bundled `scripts/`, `data/`, and `examples/` paths relative to this
+skill directory, not the working project. Use the installed Typst version and
+read only the reference needed for the task. Agent guides in `agents/` can be
+followed in the current task; they do not require another model or host.
+
 ## Compilation
 
 ```bash
@@ -20,7 +25,7 @@ Agent verification — choose by what you need to check (see [debug.md](debug.md
 
 | Method      | Command                                                                 | Best for                                  |
 | ----------- | ----------------------------------------------------------------------- | ----------------------------------------- |
-| HTML export | `typst compile doc.typ /dev/stdout -f html --features html 2>/dev/null` | Text content, structure, headings, tables |
+| HTML export | `typst compile doc.typ /dev/stdout -f html --features html` | Text content, structure, headings, tables |
 | PNG export  | `typst compile doc.typ page-{p}.png -f png`                             | Visual layout, alignment, spacing, fonts  |
 | pdftotext   | `typst compile doc.typ && pdftotext doc.pdf -`                          | Fallback for page-specific content        |
 
@@ -64,7 +69,7 @@ Content goes here.
 
 ## Finding Packages
 
-Search the embedded index of Typst Universe packages (updated weekly):
+Search the embedded index of Typst Universe packages (a bundled snapshot; verify current versions when selecting a dependency):
 
 ```bash
 python3 scripts/search-packages.py "what you need"

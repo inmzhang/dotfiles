@@ -25,6 +25,20 @@ with detection signals and resolution playbooks for each.
 
 ---
 
+## Scope and Evidence
+
+For a review, report findings; apply changes when optimization or fixes are
+requested. Treat pattern matches and catalog speedups as hypotheses for the
+current workload. Reuse existing project code and dependencies first, establish
+a representative baseline, and retain an optimization only when correctness
+checks and measurements support it. Report when measurement is unavailable.
+
+Preserve aliasing contracts, floating-point accuracy and reproducibility,
+threading semantics, bounds handling, and supported CPUs. Do not weaken tests
+or regenerate expected results just to accept an optimization. Library examples
+are options, not instructions to install dependencies or replace working code
+unconditionally. Read these constraints together with the pattern playbooks.
+
 ## How to use this skill
 
 ### Step 1 — Load the right file for your context

@@ -127,14 +127,12 @@ Output returned by hooks (via stdout):
 
 ## Codex Integration
 
-**Note:** Codex CLI's `/review` command is interactive-only—there's no `codex review --stdin` for automation. When using `--codex`, the review command:
-
-1. Collects file context using the input schema above
-2. Displays formatted context for manual handoff to Codex CLI
-3. User runs `codex` → `/review` interactively, or uses `codex exec` with a prompt
-4. User pastes suggestions back; review command parses and merges them
-
-For CI automation, use `codex exec` with structured output. See [review.md](../../../commands/review.md#codex-integration) for details.
+This schema describes an optional external-plugin integration. Discover the
+installed host's review and structured-output capabilities before selecting an
+adapter; do not assume a slash command, CLI flag, or manual handoff is required.
+Without an adapter, review the requested Lean scope directly and report findings.
+See the [cycle engine review phase](cycle-engine.md#review-phase) for the plugin's
+review policy.
 
 ### Example Custom Hook Script
 
@@ -248,5 +246,5 @@ Use `preferences.verbosity` to signal desired response detail level.
 
 ## See Also
 
-- [`/lean4:review`](../../../commands/review.md) - Review command documentation
+- [Cycle engine review phase](cycle-engine.md#review-phase) - Optional plugin review policy
 - [mathlib-style.md](mathlib-style.md) - Style guidelines for suggestions
