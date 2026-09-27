@@ -11,7 +11,7 @@ web_search = "live"
 suppress_unstable_features_warning = true
 plan_mode_reasoning_effort = "xhigh"
 
-model_reasoning_effort = "xhigh"
+model_reasoning_effort = "medium"
 service_tier = "default"
 
 [features]
@@ -59,10 +59,6 @@ source = "/home/inm/.codex/.tmp/bundled-marketplaces/openai-bundled"
 source_type = "local"
 source = "/home/inm/.cache/codex-runtimes/codex-primary-runtime/plugins/openai-primary-runtime"
 
-[marketplaces.ask-pro]
-source_type = "git"
-source = "https://github.com/Pimpmuckl/ask-pro.git"
-
 [marketplaces.i-have-adhd]
 source_type = "git"
 source = "https://github.com/ayghri/i-have-adhd.git"
@@ -89,9 +85,6 @@ enabled = true
 [plugins."template-creator@openai-primary-runtime"]
 enabled = true
 
-[plugins."ask-pro@ask-pro"]
-enabled = true
-
 [plugins."codex-app-tools@openai-bundled"]
 enabled = true
 
@@ -106,28 +99,6 @@ enabled = true
 
 [plugins."chrome@openai-bundled"]
 enabled = true
-
-[[hooks.UserPromptSubmit]]
-
-[[hooks.UserPromptSubmit.hooks]]
-type = "command"
-command = 'python3 ~/.codex/hooks/markdown-preview.py'
-timeout = 3
-
-[[hooks.Stop]]
-
-[[hooks.Stop.hooks]]
-type = "command"
-command = 'python3 ~/.codex/hooks/markdown-preview.py'
-async = true
-timeout = 30
-
-[[hooks.SessionEnd]]
-
-[[hooks.SessionEnd.hooks]]
-type = "command"
-command = 'python3 ~/.codex/hooks/markdown-preview.py'
-timeout = 3
 
 [hooks.state]
 
@@ -158,16 +129,16 @@ trusted_hash = "sha256:f14f820a4bb04f568faf482695f08471d7ed733a25fd94181693a7be4
 [projects."/home/inm/dotfiles"]
 trust_level = "trusted"
 
-[projects."/home/inm/workspace/bloc"]
+[projects."/home/inm/workspace/bloq"]
 trust_level = "trusted"
 
-[projects."/home/inm/workspace/bloc-experiments"]
+[projects."/home/inm/workspace/bloq-experiments"]
 trust_level = "trusted"
 
 [projects."/home/inm/workspace/ivault"]
 trust_level = "trusted"
 
-[projects."/home/inm/workspace/bloc-paper"]
+[projects."/home/inm/workspace/bloq-paper"]
 trust_level = "trusted"
 
 [projects."/home/inm"]
@@ -197,7 +168,7 @@ trust_level = "trusted"
 [projects."/home/inm/Documents/Codex/2026-09-05/html-svg-2d"]
 trust_level = "trusted"
 
-[projects."/home/inm/workspace/bloc-ls"]
+[projects."/home/inm/workspace/bloq-ls"]
 trust_level = "trusted"
 
 [projects."/home/inm/Documents/Codex/2026-09-09/ex"]
@@ -225,6 +196,18 @@ trust_level = "trusted"
 trust_level = "trusted"
 
 [projects."/home/inm/Documents/Codex/2026-09-22/html-svg-2d"]
+trust_level = "trusted"
+
+[projects."/home/inm/Documents/Codex/2026-09-23/set"]
+trust_level = "trusted"
+
+[projects."/home/inm/Documents/Codex/2026-09-23/se"]
+trust_level = "trusted"
+
+[projects."/home/inm/workspace/bloc"]
+trust_level = "trusted"
+
+[projects."/home/inm/Documents/Codex/2026-09-27/html-svg-2d"]
 trust_level = "trusted"
 
 [mcp_servers.node_repl]

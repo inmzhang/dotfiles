@@ -81,7 +81,7 @@
   "edit_predictions": {
     "provider": "copilot",
   },
-  "theme": "Gruvbox Material Neovim Dark",
+  "theme": "Gruvbox Dark",
   "lsp": {
     "tinymist": {
       "initialization_options": {
