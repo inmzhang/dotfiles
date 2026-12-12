@@ -5,6 +5,8 @@ in that repository's instructions.
 
 ## Execution
 
+- Name branches using Conventional Commit types, such as `docs/remove-experiment-docs`
+  or `fix/readout-order`. Never use a `codex/` branch prefix.
 - Carry action requests through implementation and relevant verification.
   Use reasonable assumptions for routine choices; ask when missing information
   materially affects correctness, scope, or an irreversible action.
@@ -50,3 +52,5 @@ rtk proxy which rtk
   unresolved risks. Report checks that were blocked or unavailable accurately.
 - Lead with the outcome. Use concise, plain language; include changed files,
   validation, and material limitations. Scale detail to the user's request.
+
+@/home/inm/.codex/RTK.md

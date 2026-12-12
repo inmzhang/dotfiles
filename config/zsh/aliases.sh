@@ -63,8 +63,9 @@ alias gra='git remote add'
 alias grv='git remote -v'
 alias grr='git remote remove'
 
-# Claude Code: default to skipping permission prompts
+# Skip permission prompts for coding agents.
 alias claude='claude --dangerously-skip-permissions'
+alias codex='codex --yolo'
 
 # Open Zotero storage directory with yazi
 alias yz='yazi ~/Zotero/storage'

@@ -50,3 +50,7 @@ command -v fastfetch >/dev/null 2>&1 && fastfetch
 
 unset _DOTFILES_ZSH _OMARCHY_ZSH_ROOT _ZSH_AUTOSUGGEST _ZSH_SYNTAX_HL
 
+
+
+# Added by Antigravity CLI installer
+export PATH="/home/inm/.local/bin:$PATH"
