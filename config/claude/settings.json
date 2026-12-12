@@ -55,7 +55,6 @@
     "ponytail@ponytail": true,
     "lean4-contribute@lean4-skills": false,
     "rust-analyzer-lsp@claude-plugins-official": true,
-    "caveman@caveman": true,
     "mattpocock-skills@mattpocock": false,
     "mattpocock-skills@claude-plugins-official": true
   },
@@ -94,12 +93,6 @@
       "source": {
         "source": "github",
         "repo": "cameronfreer/lean4-skills"
-      }
-    },
-    "caveman": {
-      "source": {
-        "source": "github",
-        "repo": "JuliusBrussee/caveman"
       }
     },
     "academic-research-skills": {

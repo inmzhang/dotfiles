@@ -89,6 +89,24 @@ Use Omarchy's own menus and commands for desktop settings. Refresh commands can
 replace user configuration from packaged defaults; `make omarchy-apply`
 restores the tracked Ghostty and monitor deltas afterward.
 
+## Antigravity CLI skills
+
+Run `make antigravity-skills-link` to link each personal skill under
+`config/antigravity/skills/<name>/SKILL.md` into `~/.gemini/config/skills/`.
+The [Antigravity CLI and App](https://antigravity.google/docs/skills/) share
+this directory. Existing targets are backed up one level above it so the CLI
+won't discover duplicate skills. Use `/skills reload` in a running CLI session.
+
+`make antigravity-skills-check` verifies those links and reports missing
+entries from `config/antigravity/shared-skills.txt`. That list records skills
+installed separately in `~/.agents/skills/`. Editing the list only changes
+the check. The targets leave shared files, Omarchy links, and built-ins alone.
+The Antigravity copy of `aps-quantum-paper` is independent of the shared copy.
+
+Before deleting or renaming a personal skill, run
+`make antigravity-skills-unlink`, then link the remaining skills again.
+The full `make link` and `make unlink` include these targets.
+
 ## Git sync workflow
 
 Only this repository is synchronized. Do not turn the whole home directory or
@@ -129,6 +147,7 @@ config/
 ├── nvim/             # Vanilla Neovim configuration
 ├── tmux/             # tmux configuration
 ├── zsh/              # Personal Zsh layer
+├── antigravity/      # Personal skills and shared skill checklist
 ├── claude/           # Optional Claude Code configuration
 └── codex/             # Optional Codex configuration, agents, and skills
 packages/               # Platform-specific package manifests

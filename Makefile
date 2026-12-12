@@ -7,6 +7,9 @@ UNAME_S := $(shell uname -s)
 CODEX_HOME := $(HOME)/.codex
 CODEX_MEMORY_SEED_DIR := $(DOTDIR)/config/codex/memories/seed
 CODEX_MEMORY_STATE_DIR := $(HOME)/.local/state/codex/memories
+ANTIGRAVITY_DIR := $(DOTDIR)/config/antigravity
+ANTIGRAVITY_SKILLS := $(notdir $(patsubst %/SKILL.md,%,$(wildcard $(ANTIGRAVITY_DIR)/skills/*/SKILL.md)))
+ANTIGRAVITY_CONFIG := $(HOME)/.gemini/config
 OMARCHY_MONITORS := $(DOTDIR)/config/omarchy/hypr/monitors.lua
 OMARCHY_AUTOSTART := $(DOTDIR)/config/omarchy/hypr/autostart.lua
 OMARCHY_BINDINGS := $(DOTDIR)/config/omarchy/hypr/bindings.lua
@@ -22,7 +25,7 @@ FCITX_RIME_DEFAULT := $(DOTDIR)/config/fcitx5/rime/default.custom.yaml
 GHOSTTY_LINUX_CONFIG := $(DOTDIR)/config/ghostty/linux
 GHOSTTY_LINUX_OVERRIDES := $(DOTDIR)/config/ghostty/linux-overrides
 
-# Symlink helper: ln_sf(source, target)
+# Symlink helper: ln_sf(source, target, optional backup base)
 #   Creates parent dirs and backs up an existing target before linking.
 define ln_sf
 	@source="$(1)"; target="$(2)"; \
@@ -34,11 +37,11 @@ define ln_sf
 		printf "  %s already linked\n" "$$target"; \
 	else \
 		if [ -e "$$target" ] || [ -L "$$target" ]; then \
-			backup="$$target.bak.$$(date +%Y%m%d-%H%M%S)"; \
-			mv "$$target" "$$backup"; \
+			backup="$(if $(3),$(3),$$target).bak.$$(date +%Y%m%d-%H%M%S)"; \
+			mv "$$target" "$$backup" || exit 1; \
 			printf "  backed up %s → %s\n" "$$target" "$$backup"; \
 		fi; \
-		ln -s "$$source" "$$target"; \
+		ln -s "$$source" "$$target" || exit 1; \
 		printf "  %s → %s\n" "$$target" "$$source"; \
 	fi
 endef
@@ -101,6 +104,7 @@ link: ## Create all symlinks for current platform
 	@$(MAKE) --no-print-directory codex-memories-link
 	@$(MAKE) --no-print-directory codex-agents-link
 	@$(MAKE) --no-print-directory codex-skills-link
+	@$(MAKE) --no-print-directory antigravity-skills-link
 ifeq ($(UNAME_S),Linux)
 	@echo "Linking Linux configs..."
 	$(call ln_sf,$(DOTDIR)/config/bash/.bash_profile,$(HOME)/.bash_profile)
@@ -143,6 +147,7 @@ unlink: ## Remove all symlinks
 	$(call unlink_sf,$(CODEX_MEMORY_STATE_DIR),$(CODEX_HOME)/memories)
 	@$(MAKE) --no-print-directory codex-agents-unlink
 	@$(MAKE) --no-print-directory codex-skills-unlink
+	@$(MAKE) --no-print-directory antigravity-skills-unlink
 ifeq ($(UNAME_S),Linux)
 	$(call unlink_sf,$(DOTDIR)/config/bash/.bash_profile,$(HOME)/.bash_profile)
 	$(call unlink_sf,$(DOTDIR)/config/xcompose/.XCompose,$(HOME)/.XCompose)
@@ -265,6 +270,32 @@ codex-skills-unlink: ## Remove Codex skill symlinks from this repo
 			fi; \
 		done; \
 	fi
+
+.PHONY: antigravity-skills-link antigravity-skills-unlink antigravity-skills-check
+.PHONY: $(addprefix agy-link-,$(ANTIGRAVITY_SKILLS)) $(addprefix agy-unlink-,$(ANTIGRAVITY_SKILLS))
+
+antigravity-skills-link: $(addprefix agy-link-,$(ANTIGRAVITY_SKILLS)) ## Link personal Antigravity skills
+antigravity-skills-unlink: $(addprefix agy-unlink-,$(ANTIGRAVITY_SKILLS)) ## Remove only personal Antigravity skill links
+
+# Keep backups outside the discovery directory to avoid loading duplicate skills.
+$(addprefix agy-link-,$(ANTIGRAVITY_SKILLS)): agy-link-%:
+	$(call ln_sf,$(ANTIGRAVITY_DIR)/skills/$*,$(ANTIGRAVITY_CONFIG)/skills/$*,$(ANTIGRAVITY_CONFIG)/$*)
+
+$(addprefix agy-unlink-,$(ANTIGRAVITY_SKILLS)): agy-unlink-%:
+	$(call unlink_sf,$(ANTIGRAVITY_DIR)/skills/$*,$(ANTIGRAVITY_CONFIG)/skills/$*)
+
+antigravity-skills-check: ## Verify personal links and report missing shared skills
+	@missing=0; \
+	for skill in $(ANTIGRAVITY_SKILLS); do \
+		if [ "$$(readlink "$(ANTIGRAVITY_CONFIG)/skills/$$skill")" != "$(ANTIGRAVITY_DIR)/skills/$$skill" ]; then \
+			echo "Missing or incorrect skill link: $$skill" >&2; missing=1; \
+		fi; \
+	done; \
+	while read -r skill; do \
+		if [ ! -f "$(HOME)/.agents/skills/$$skill/SKILL.md" ]; then \
+			echo "Missing shared skill: $$skill" >&2; missing=1; \
+		fi; \
+	done < "$(ANTIGRAVITY_DIR)/shared-skills.txt" || exit 1; exit $$missing
 
 # ── Package management ──────────────────────────────────────────────────────
 
