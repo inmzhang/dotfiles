@@ -63,7 +63,7 @@ alias gra='git remote add'
 alias grv='git remote -v'
 alias grr='git remote remove'
 
-# Skip permission prompts for coding agents.
+# Launch coding agents with permission prompts disabled.
 alias claude='claude --dangerously-skip-permissions'
 alias codex='codex --yolo'
 

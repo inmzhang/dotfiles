@@ -53,4 +53,10 @@ unset _DOTFILES_ZSH _OMARCHY_ZSH_ROOT _ZSH_AUTOSUGGEST _ZSH_SYNTAX_HL
 
 
 # Added by Antigravity CLI installer
-export PATH="/home/inm/.local/bin:$PATH"
+export PATH="$HOME/.local/bin:$PATH"
+
+# Load Homebrew's Node Version Manager.
+if [[ -s /opt/homebrew/opt/nvm/nvm.sh ]]; then
+  export NVM_DIR="$HOME/.nvm"
+  source /opt/homebrew/opt/nvm/nvm.sh
+fi

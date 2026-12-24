@@ -10,10 +10,11 @@ y() {
 }
 
 proxy_on() {
-    export http_proxy=http://127.0.0.1:7897
-    export https_proxy=$http_proxy
-    export all_proxy=socks5://127.0.0.1:7897
-    echo -e "Set http(s)_proxy=http://127.0.0.1:7897."
+    local port="${PROXY_PORT:-7897}"
+    export http_proxy="http://127.0.0.1:${port}"
+    export https_proxy="$http_proxy"
+    export all_proxy="socks5://127.0.0.1:${port}"
+    echo -e "Set http(s)_proxy=http://127.0.0.1:${port}."
 }
 
 proxy_off(){

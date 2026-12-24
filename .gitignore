@@ -11,5 +11,8 @@ zsh-private.sh
 # Project-local intermediate/eval artifacts (per CLAUDE.md convention)
 tmp/
 
+# macOS metadata
+.DS_Store
+
 # uv installer metadata
 /config/uv/uv-receipt.json
