@@ -41,42 +41,12 @@
     "refreshInterval": 10
   },
   "enabledPlugins": {
-    "frontend-design@claude-plugins-official": true,
     "context7@claude-plugins-official": true,
-    "code-review@claude-plugins-official": false,
-    "feature-dev@claude-plugins-official": false,
-    "code-simplifier@claude-plugins-official": false,
-    "commit-commands@claude-plugins-official": true,
-    "claude-md-management@claude-plugins-official": false,
-    "claude-code-setup@claude-plugins-official": false,
-    "hookify@claude-plugins-official": true,
-    "skill-creator@claude-plugins-official": true,
     "codex@openai-codex": true,
     "ponytail@ponytail": true,
-    "lean4-contribute@lean4-skills": false,
-    "rust-analyzer-lsp@claude-plugins-official": true,
-    "mattpocock-skills@mattpocock": false,
-    "mattpocock-skills@claude-plugins-official": true
+    "rust-analyzer-lsp@claude-plugins-official": true
   },
   "extraKnownMarketplaces": {
-    "sci-brain": {
-      "source": {
-        "source": "github",
-        "repo": "QuantumBFS/sci-brain"
-      }
-    },
-    "anthropic-agent-skills": {
-      "source": {
-        "source": "github",
-        "repo": "anthropics/skills"
-      }
-    },
-    "superpowers-marketplace": {
-      "source": {
-        "source": "github",
-        "repo": "obra/superpowers-marketplace"
-      }
-    },
     "openai-codex": {
       "source": {
         "source": "github",
@@ -87,24 +57,6 @@
       "source": {
         "source": "github",
         "repo": "DietrichGebert/ponytail"
-      }
-    },
-    "lean4-skills": {
-      "source": {
-        "source": "github",
-        "repo": "cameronfreer/lean4-skills"
-      }
-    },
-    "academic-research-skills": {
-      "source": {
-        "source": "github",
-        "repo": "Imbad0202/academic-research-skills"
-      }
-    },
-    "mattpocock": {
-      "source": {
-        "source": "github",
-        "repo": "mattpocock/skills"
       }
     }
   },
