@@ -89,7 +89,13 @@ Use Omarchy's own menus and commands for desktop settings. Refresh commands can
 replace user configuration from packaged defaults; `make omarchy-apply`
 restores the tracked Ghostty and monitor deltas afterward.
 
-## Antigravity CLI skills
+## Shared and Antigravity CLI skills
+
+Run `make agents-skills-link` to link tracked cross-agent skills under
+`config/agents/skills/<name>/SKILL.md` into `~/.agents/skills/` and
+`~/.gemini/config/skills/` (when not overridden under
+`config/antigravity/skills/`). Existing targets are backed up one level above
+the discovery directory so duplicate skills are not loaded.
 
 Run `make antigravity-skills-link` to link each personal skill under
 `config/antigravity/skills/<name>/SKILL.md` into `~/.gemini/config/skills/`.
@@ -97,14 +103,16 @@ The [Antigravity CLI and App](https://antigravity.google/docs/skills/) share
 this directory. Existing targets are backed up one level above it so the CLI
 won't discover duplicate skills. Use `/skills reload` in a running CLI session.
 
-`make antigravity-skills-check` verifies those links and reports missing
-entries from `config/antigravity/shared-skills.txt`. That list records skills
-installed separately in `~/.agents/skills/`. Editing the list only changes
-the check. The targets leave shared files, Omarchy links, and built-ins alone.
-The Antigravity copy of `aps-quantum-paper` is independent of the shared copy.
+`make agents-skills-check` verifies tracked shared skill symlinks, and
+`make antigravity-skills-check` verifies both those links, personal Antigravity
+links, and any separately installed entries in
+`config/antigravity/shared-skills.txt`. Editing `shared-skills.txt` only
+changes the check. The targets leave unmanaged shared files, Omarchy links,
+and built-ins alone. The Antigravity copy of `aps-quantum-paper` is
+independent of the shared copy.
 
-Before deleting or renaming a personal skill, run
-`make antigravity-skills-unlink`, then link the remaining skills again.
+Before deleting or renaming a tracked skill, run `make agents-skills-unlink`
+or `make antigravity-skills-unlink`, then link the remaining skills again.
 The full `make link` and `make unlink` include these targets.
 
 ## Git sync workflow
@@ -147,7 +155,8 @@ config/
 ├── nvim/             # Vanilla Neovim configuration
 ├── tmux/             # tmux configuration
 ├── zsh/              # Personal Zsh layer
-├── antigravity/      # Personal skills and shared skill checklist
+├── agents/           # Tracked cross-agent skills (~/.agents/skills and Antigravity)
+├── antigravity/      # Personal skills and unmanaged shared skill checklist
 ├── claude/           # Optional Claude Code configuration
 └── codex/             # Optional Codex configuration, agents, and skills
 packages/               # Platform-specific package manifests

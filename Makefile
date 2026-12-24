@@ -10,6 +10,10 @@ CODEX_MEMORY_STATE_DIR := $(HOME)/.local/state/codex/memories
 ANTIGRAVITY_DIR := $(DOTDIR)/config/antigravity
 ANTIGRAVITY_SKILLS := $(notdir $(patsubst %/SKILL.md,%,$(wildcard $(ANTIGRAVITY_DIR)/skills/*/SKILL.md)))
 ANTIGRAVITY_CONFIG := $(HOME)/.gemini/config
+AGENTS_SKILLS_DIR := $(DOTDIR)/config/agents/skills
+AGENTS_SKILLS := $(notdir $(patsubst %/SKILL.md,%,$(wildcard $(AGENTS_SKILLS_DIR)/*/SKILL.md)))
+AGENTS_SKILLS_HOME := $(HOME)/.agents/skills
+AGENTS_ANTIGRAVITY_SKILLS := $(filter-out $(ANTIGRAVITY_SKILLS),$(AGENTS_SKILLS))
 OMARCHY_MONITORS := $(DOTDIR)/config/omarchy/hypr/monitors.lua
 OMARCHY_AUTOSTART := $(DOTDIR)/config/omarchy/hypr/autostart.lua
 OMARCHY_BINDINGS := $(DOTDIR)/config/omarchy/hypr/bindings.lua
@@ -104,6 +108,7 @@ link: ## Create all symlinks for current platform
 	@$(MAKE) --no-print-directory codex-memories-link
 	@$(MAKE) --no-print-directory codex-agents-link
 	@$(MAKE) --no-print-directory codex-skills-link
+	@$(MAKE) --no-print-directory agents-skills-link
 	@$(MAKE) --no-print-directory antigravity-skills-link
 ifeq ($(UNAME_S),Linux)
 	@echo "Linking Linux configs..."
@@ -147,6 +152,7 @@ unlink: ## Remove all symlinks
 	$(call unlink_sf,$(CODEX_MEMORY_STATE_DIR),$(CODEX_HOME)/memories)
 	@$(MAKE) --no-print-directory codex-agents-unlink
 	@$(MAKE) --no-print-directory codex-skills-unlink
+	@$(MAKE) --no-print-directory agents-skills-unlink
 	@$(MAKE) --no-print-directory antigravity-skills-unlink
 ifeq ($(UNAME_S),Linux)
 	$(call unlink_sf,$(DOTDIR)/config/bash/.bash_profile,$(HOME)/.bash_profile)
@@ -271,6 +277,40 @@ codex-skills-unlink: ## Remove Codex skill symlinks from this repo
 		done; \
 	fi
 
+.PHONY: agents-skills-link agents-skills-unlink agents-skills-check
+.PHONY: $(addprefix agents-link-,$(AGENTS_SKILLS)) $(addprefix agents-unlink-,$(AGENTS_SKILLS))
+.PHONY: $(addprefix agents-agy-link-,$(AGENTS_ANTIGRAVITY_SKILLS)) $(addprefix agents-agy-unlink-,$(AGENTS_ANTIGRAVITY_SKILLS))
+
+agents-skills-link: $(addprefix agents-link-,$(AGENTS_SKILLS)) $(addprefix agents-agy-link-,$(AGENTS_ANTIGRAVITY_SKILLS)) ## Link tracked shared agent skills
+agents-skills-unlink: $(addprefix agents-unlink-,$(AGENTS_SKILLS)) $(addprefix agents-agy-unlink-,$(AGENTS_ANTIGRAVITY_SKILLS)) ## Remove tracked shared agent skill links
+
+# Keep backups outside discovery directories to avoid loading duplicate skills.
+$(addprefix agents-link-,$(AGENTS_SKILLS)): agents-link-%:
+	$(call ln_sf,$(AGENTS_SKILLS_DIR)/$*,$(AGENTS_SKILLS_HOME)/$*,$(HOME)/.agents/$*)
+
+$(addprefix agents-unlink-,$(AGENTS_SKILLS)): agents-unlink-%:
+	$(call unlink_sf,$(AGENTS_SKILLS_DIR)/$*,$(AGENTS_SKILLS_HOME)/$*)
+
+$(addprefix agents-agy-link-,$(AGENTS_ANTIGRAVITY_SKILLS)): agents-agy-link-%:
+	$(call ln_sf,$(AGENTS_SKILLS_DIR)/$*,$(ANTIGRAVITY_CONFIG)/skills/$*,$(ANTIGRAVITY_CONFIG)/$*)
+
+$(addprefix agents-agy-unlink-,$(AGENTS_ANTIGRAVITY_SKILLS)): agents-agy-unlink-%:
+	$(call unlink_sf,$(AGENTS_SKILLS_DIR)/$*,$(ANTIGRAVITY_CONFIG)/skills/$*)
+
+agents-skills-check: ## Verify tracked shared agent skill links
+	@missing=0; \
+	for skill in $(AGENTS_SKILLS); do \
+		if [ "$$(readlink "$(AGENTS_SKILLS_HOME)/$$skill")" != "$(AGENTS_SKILLS_DIR)/$$skill" ]; then \
+			echo "Missing or incorrect shared agent skill link: $$skill" >&2; missing=1; \
+		fi; \
+	done; \
+	for skill in $(AGENTS_ANTIGRAVITY_SKILLS); do \
+		if [ "$$(readlink "$(ANTIGRAVITY_CONFIG)/skills/$$skill")" != "$(AGENTS_SKILLS_DIR)/$$skill" ]; then \
+			echo "Missing or incorrect Antigravity shared skill link: $$skill" >&2; missing=1; \
+		fi; \
+	done; \
+	exit $$missing
+
 .PHONY: antigravity-skills-link antigravity-skills-unlink antigravity-skills-check
 .PHONY: $(addprefix agy-link-,$(ANTIGRAVITY_SKILLS)) $(addprefix agy-unlink-,$(ANTIGRAVITY_SKILLS))
 
@@ -284,7 +324,7 @@ $(addprefix agy-link-,$(ANTIGRAVITY_SKILLS)): agy-link-%:
 $(addprefix agy-unlink-,$(ANTIGRAVITY_SKILLS)): agy-unlink-%:
 	$(call unlink_sf,$(ANTIGRAVITY_DIR)/skills/$*,$(ANTIGRAVITY_CONFIG)/skills/$*)
 
-antigravity-skills-check: ## Verify personal links and report missing shared skills
+antigravity-skills-check: agents-skills-check ## Verify personal and shared skill links
 	@missing=0; \
 	for skill in $(ANTIGRAVITY_SKILLS); do \
 		if [ "$$(readlink "$(ANTIGRAVITY_CONFIG)/skills/$$skill")" != "$(ANTIGRAVITY_DIR)/skills/$$skill" ]; then \
@@ -292,6 +332,7 @@ antigravity-skills-check: ## Verify personal links and report missing shared ski
 		fi; \
 	done; \
 	while read -r skill; do \
+		[ -n "$$skill" ] || continue; \
 		if [ ! -f "$(HOME)/.agents/skills/$$skill/SKILL.md" ]; then \
 			echo "Missing shared skill: $$skill" >&2; missing=1; \
 		fi; \
