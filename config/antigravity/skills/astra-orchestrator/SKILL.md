@@ -44,6 +44,12 @@ and write the final artifact. Keep related follow-ups in that session.
   A first passing result can still leave the user's hardest problem unsolved.
   Respect explicit stop conditions, time, compute, and cost limits. For a
   timed run, give Astra a handoff deadline that leaves time for verification.
+- For expected compute-heavy simulations, parameter sweeps, or large
+  benchmarks, instruct Astra to use the `slurm-clusters` skill (`m6cluster` /
+  `m9cluster`) to run heavy workloads inside Slurm allocations—scaling across
+  as many cores or array tasks as needed within partition limits—rather than
+  running them locally. Keep local execution for quick smoke tests and light
+  verification to avoid saturating the local machine and to speed up runs.
 - Prefer **Persistent** reasoning for hard, multi-stage work that benefits from
   sustained iteration; it can use substantially more tokens. Keep a normal
   effort for bounded tasks or when requested.

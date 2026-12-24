@@ -34,9 +34,13 @@ my proposed approach if you see a stronger one. Follow the evidence through
 implementation and verification. Before finishing, try to break the result
 on <realistic failure case> and fix material gaps within scope.
 
-Work within <limits>. Flag decisions that require me, continue unaffected work,
-and ask before changing the deliverable. Return the artifact, decisive evidence,
-and any unresolved limitation. Leave additional agent launches to Gemini.
+Work within <limits>. If simulations or sweeps are compute-heavy, use the
+`slurm-clusters` skill (`m6cluster` / `m9cluster`) to run them in Slurm
+allocations across as many cores or array tasks as needed instead of running
+heavy jobs locally; keep local runs for fast smoke tests and small checks.
+Flag decisions that require me, continue unaffected work, and ask before
+changing the deliverable. Return the artifact, decisive evidence, and any
+unresolved limitation. Leave additional agent launches to Gemini.
 ```
 
 ## Benchmark or competition
