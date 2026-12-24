@@ -2,12 +2,29 @@
 
 Adapt one brief to the actual request. Include the user's constraints and
 authorized scope. Replace placeholders, omit irrelevant lines, and pass the
-text literally. A quoted heredoc keeps shell expressions in the brief inert.
+text literally without secrets.
 
-## End-to-end task
+## Delivery by runtime
+
+- **T3 Code**: Pass the prepared brief directly as `task` in `delegate_task`
+  (or as `message` in `t3_thread_send` for steering and follow-ups).
+- **Herdr**: Capture the brief in a single-quoted heredoc so shell expressions
+  stay inert, then send it:
 
 ```sh
 brief=$(rtk proxy cat <<'TASK'
+<prepared brief>
+TASK
+)
+rtk proxy hc send --if idle "$worker" "$brief"
+```
+
+For live steering or follow-ups in Herdr, send `$update` with
+`rtk proxy hc send "$worker" "$update"`.
+
+## End-to-end task
+
+```text
 Deliver <outcome> for <audience or use case> in <workspace>. The original
 request is <request>. Preserve <constraints>. You may change <scope>.
 
@@ -20,9 +37,6 @@ on <realistic failure case> and fix material gaps within scope.
 Work within <limits>. Flag decisions that require me, continue unaffected work,
 and ask before changing the deliverable. Return the artifact, decisive evidence,
 and any unresolved limitation. Leave additional agent launches to Gemini.
-TASK
-)
-rtk proxy hc send --if idle "$worker" "$brief"
 ```
 
 ## Benchmark or competition
