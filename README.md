@@ -108,8 +108,7 @@ won't discover duplicate skills. Use `/skills reload` in a running CLI session.
 links, and any separately installed entries in
 `config/antigravity/shared-skills.txt`. Editing `shared-skills.txt` only
 changes the check. The targets leave unmanaged shared files, Omarchy links,
-and built-ins alone. The Antigravity copy of `aps-quantum-paper` is
-independent of the shared copy.
+and built-ins alone.
 
 Before deleting or renaming a tracked skill, run `make agents-skills-unlink`
 or `make antigravity-skills-unlink`, then link the remaining skills again.
