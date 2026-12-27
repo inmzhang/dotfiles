@@ -26,3 +26,13 @@ Host m6cluster
   HostName ssh.cn-zhongwei-1-v6.paracloud.com
   Port 22
   User m6l601320@ZC-M6L
+
+Host bscccluster1
+  HostName ssh.cn-zhongwei-1.paracloud.com
+  Port 22
+  User a0s001947@BSCC-A
+
+Host bscccluster2
+  HostName ssh.cn-zhongwei-1.paracloud.com
+  Port 22
+  User a0s003460@BSCC-A
